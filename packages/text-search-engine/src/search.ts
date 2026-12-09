@@ -134,11 +134,10 @@ export function searchByBoundaryMapping(data: SourceMappingData, target: string,
 				charEntryTableItem = currentDpTableItem
 				charEntryScore = currentScore
 			}
-			const isEntry = isReadingStart && charEntryScore > 0
-			const prevScore = isEntry ? charEntryScore : currentScore
+			const prevScore = isReadingStart ? charEntryScore : currentScore
 			// character => a chinese character or a latin
 			// letter => a letter of pinyin
-			const [prevMatchedCharacters, prevMatchedLetters, prevBoundaryStart, prevBoundaryEnd] = isEntry
+			const [prevMatchedCharacters, prevMatchedLetters, prevBoundaryStart, prevBoundaryEnd] = isReadingStart
 				? charEntryTableItem
 				: currentDpTableItem
 			// 提前缓存未计算的 score 和 dpTable 作为下一次的判断，因为当前 for 循环会从命中的下标遍历至结尾
@@ -201,16 +200,10 @@ export function searchByBoundaryMapping(data: SourceMappingData, target: string,
 
 			dpScores[matchedPinyinIndex] = dpScores[matchedPinyinIndex - 1]
 			dpMatchPath[matchedPinyinIndex][matchIndex] = dpMatchPath[matchedPinyinIndex - 1][matchIndex]
-			// 当前匹配与上一个匹配的 gap，比如 abc, 第一次是 a 第二次是 b，gap = 1,第一次 a 第二次是 c，gap = 2
-			// 这里指的是原文，而不是 pinyin，比如 c测试，假如 c 已经命中了，那么"测"和 c 的 gap 为 1，复用 dpTable 中的值
-			const gap = boundary[matchedPinyinIndex][0] - startBoundary - dpTable[matchedPinyinIndex - 1][2]
-			// 表示下一个字符的拼音对应还是当前汉字, 比如 试shi, s 和 h 都对应 "试" 的下标
-			const isSameWord = () => boundary[matchedPinyinIndex][0] === boundary[matchedPinyinIndex + 1][0]
-			const isWithInRange = matchedPinyinIndex < pinyinLength - 1
-			dpTable[matchedPinyinIndex] =
-				gap === 0 || (isWithInRange && gap === 1 && isSameWord())
-					? dpTable[matchedPinyinIndex - 1]
-					: defaultDpTableValue
+			// 同一原文字符内保留上一格的 dpTable，供后续拼音继续连续匹配；跨字时读音首字母已直接读取 charEntryTableItem
+			// keep dpTable within the same original character for pinyin continuation; cross-character readings use charEntryTableItem
+			const isSameChar = charIndex - startBoundary === dpTable[matchedPinyinIndex - 1][2]
+			dpTable[matchedPinyinIndex] = isSameChar ? dpTable[matchedPinyinIndex - 1] : defaultDpTableValue
 		}
 		if (!foundValidMatchForCurrentChar) {
 			debugFn(() => {

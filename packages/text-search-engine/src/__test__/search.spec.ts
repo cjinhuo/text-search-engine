@@ -54,6 +54,13 @@ describe('search', () => {
 		// one character can not be matched with two of its readings
 		expect(hit('长', 'cz')).toBeUndefined()
 		expect(hit('成长', 'ccz')).toBeUndefined()
+		// partial slice with startIndex > 0 should use the sliced character-entry offset
+		const sliced = extractBoundaryMapping('xx成长yy', pinyinMap)
+		expect(searchByBoundaryMapping(sliced, 'cz', 2, 4)).toEqual([[2, 3]])
+		expect(searchByBoundaryMapping(sliced, 'czh', 2, 4)).toEqual([[2, 3]])
+		const repeatedPrefix = extractBoundaryMapping('长成长', pinyinMap)
+		expect(searchByBoundaryMapping(repeatedPrefix, 'cz', 1, 3)).toEqual([[1, 2]])
+		expect(searchByBoundaryMapping(repeatedPrefix, 'cz', 0, 1)).toBeUndefined()
 	})
 
 	test('bounded DP search should preserve long-tail and repeated-character results', () => {
@@ -227,4 +234,14 @@ test('common words with a second reading match their pinyin', () => {
 	expect(search('成都', 'chengdu')).toBeDefined()
 	expect(search('大厦', 'dasha')).toBeDefined()
 	expect(search('调整', 'tiaozheng')).toBeDefined()
+	expect(search('成长', 'cz')).toEqual([[0, 1]])
+	expect(search('厂长', 'cz')).toEqual([[0, 1]])
+	expect(search('陈参', 'cs')).toEqual([[0, 1]])
+	expect(search('带胺', '带e')).toEqual([[0, 1]])
+	expect(search('椊眙胺', 'cchie')).toEqual([[0, 2]])
+	expect(search('a 成长', 'a cz')).toEqual([[0, 3]])
+	expect(search('a 成长', 'a cz', { mergeSpaces: false })).toEqual([
+		[0, 0],
+		[2, 3],
+	])
 })

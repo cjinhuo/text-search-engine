@@ -49,8 +49,7 @@ interface SimulationResult {
 
 function simulateDP(source: string, target: string): SimulationResult {
 	const data = extractBoundaryMapping(source.toLowerCase())
-	const pinyinString = data.pinyinString
-	const boundary = data.boundary
+	const { pinyinString, boundary, originalIndices } = data
 	const targetLength = target.length
 	const pinyinLength = pinyinString.length
 
@@ -106,6 +105,10 @@ function simulateDP(source: string, target: string): SimulationResult {
 
 		let currentDpTableItem = [...dpTable[matchedPinyinIndex - 1]]
 		let currentScore = dpScores[matchedPinyinIndex - 1]
+		const firstCharStart = originalIndices[boundary[matchedPinyinIndex][0]]
+		const hasCharEntry = matchIndex === 0 || firstCharStart > matchPositions[matchIndex - 1]
+		let charEntryTableItem = hasCharEntry ? [...dpTable[firstCharStart]] : [...defaultDpTableValue]
+		let charEntryScore = hasCharEntry ? dpScores[firstCharStart] : 0
 
 		dpScores[matchedPinyinIndex - 1] = 0
 		dpTable[matchedPinyinIndex - 1] = [...defaultDpTableValue]
@@ -113,16 +116,22 @@ function simulateDP(source: string, target: string): SimulationResult {
 		let foundValidMatchForCurrentChar = false
 
 		for (; matchedPinyinIndex <= pinyinLength; matchedPinyinIndex++) {
-			const prevScore = currentScore
-			const [prevMatchedCharacters, prevMatchedLetters, prevBoundaryStart, prevBoundaryEnd] = currentDpTableItem
+			const charIndex = boundary[matchedPinyinIndex][0]
+			const isReadingStart = matchedPinyinIndex - 1 === boundary[matchedPinyinIndex][1] - endBoundary
+			if (charIndex !== boundary[matchedPinyinIndex - 1][0]) {
+				charEntryTableItem = [...currentDpTableItem]
+				charEntryScore = currentScore
+			}
+			const prevScore = isReadingStart ? charEntryScore : currentScore
+			const [prevMatchedCharacters, prevMatchedLetters, prevBoundaryStart, prevBoundaryEnd] = isReadingStart
+				? charEntryTableItem
+				: currentDpTableItem
 
 			// 缓存下一个位置的值
 			currentDpTableItem = [...dpTable[matchedPinyinIndex]]
 			currentScore = dpScores[matchedPinyinIndex]
 
-			const isNewWord =
-				matchedPinyinIndex - 1 === boundary[matchedPinyinIndex][1] - endBoundary &&
-				prevBoundaryStart !== boundary[matchedPinyinIndex][0] - startBoundary
+			const isNewWord = isReadingStart && prevBoundaryStart !== charIndex - startBoundary
 
 			const isContinuation =
 				prevMatchedCharacters > 0 &&
@@ -169,7 +178,15 @@ function simulateDP(source: string, target: string): SimulationResult {
 						? [...dpMatchPath[matchedPinyinIndex][matchIndex]]
 						: null
 				} else {
+					dpScores[matchedPinyinIndex] = dpScores[matchedPinyinIndex - 1]
+					dpMatchPath[matchedPinyinIndex][matchIndex] = dpMatchPath[matchedPinyinIndex - 1][matchIndex]
+
+					const gap = charIndex - startBoundary - dpTable[matchedPinyinIndex - 1][2]
+					dpTable[matchedPinyinIndex] = gap === 0 ? [...dpTable[matchedPinyinIndex - 1]] : [...defaultDpTableValue]
+
 					matchResult = '❌ 得分不够高，不更新状态'
+					gapValue = gap
+					finalDpTable = [...dpTable[matchedPinyinIndex]]
 					newScoreValue = null
 					updatedDpTable = null
 					updatedDpMatchPath = null
@@ -178,14 +195,8 @@ function simulateDP(source: string, target: string): SimulationResult {
 				dpScores[matchedPinyinIndex] = dpScores[matchedPinyinIndex - 1]
 				dpMatchPath[matchedPinyinIndex][matchIndex] = dpMatchPath[matchedPinyinIndex - 1][matchIndex]
 
-				const gap = boundary[matchedPinyinIndex][0] - startBoundary - dpTable[matchedPinyinIndex - 1][2]
-				const isSameWord = () => boundary[matchedPinyinIndex][0] === boundary[matchedPinyinIndex + 1][0]
-				const isWithInRange = matchedPinyinIndex < pinyinLength - 1
-
-				dpTable[matchedPinyinIndex] =
-					gap === 0 || (isWithInRange && gap === 1 && isSameWord())
-						? [...dpTable[matchedPinyinIndex - 1]]
-						: [...defaultDpTableValue]
+				const gap = charIndex - startBoundary - dpTable[matchedPinyinIndex - 1][2]
+				dpTable[matchedPinyinIndex] = gap === 0 ? [...dpTable[matchedPinyinIndex - 1]] : [...defaultDpTableValue]
 
 				matchResult = '⏭️ 不匹配，继承前一个状态或重置为默认值'
 				gapValue = gap
