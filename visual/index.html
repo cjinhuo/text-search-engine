@@ -7,6 +7,7 @@
     <title>拼音模糊匹配算法可视化｜Text Search Engine</title>
     <meta name="description" content="逐步查看汉字与拼音的边界映射和动态规划过程，观察中英文模糊搜索如何定位命中字符。" />
     <link rel="canonical" href="https://cjinhuo.github.io/text-search-engine/visual/" />
+    <link rel="alternate" type="text/plain" href="https://cjinhuo.github.io/text-search-engine/llms.txt" title="LLMs.txt" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:url" content="https://cjinhuo.github.io/text-search-engine/visual/" />
@@ -19,13 +20,33 @@
     <meta name="twitter:description" content="逐步查看汉字与拼音的边界映射和动态规划过程，观察中英文模糊搜索如何定位命中字符。" />
     <meta name="twitter:image" content="https://cjinhuo.github.io/text-search-engine/matching-steps.png" />
     <meta name="twitter:image:alt" content="拼音与英文混合匹配的动态规划过程" />
-    <script src="https://lf1-cdn-tos.bytegoofy.com/obj/iconpark/icons_33805_18.5474ccb76ee11bb549826605c2cbcf62.es5.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "拼音模糊匹配算法可视化｜Text Search Engine",
+        "description": "逐步可视化汉字与拼音边界映射（extractBoundaryMapping）、动态规划状态表、得分矩阵与最优匹配回溯路径。",
+        "url": "https://cjinhuo.github.io/text-search-engine/visual/",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "Text Search Engine",
+          "url": "https://cjinhuo.github.io/text-search-engine/"
+        }
+      }
+    </script>
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark')
+        }
+      } catch {}
+    </script>
     <script src="https://js-cdn.dynatrace.com/jstag/178598305ee/bf27173cpn/67773006ef28b6f_complete.js" crossorigin="anonymous"></script>
-    <script type="module" crossorigin src="/text-search-engine/assets/reactVendor-g7eQazPb.js"></script>
-    <script type="module" crossorigin src="/text-search-engine/assets/ui-BUTPERJC.js"></script>
+    <script type="module" crossorigin src="/text-search-engine/assets/reactVendor-9MqmGrZx.js"></script>
     <script type="module" crossorigin src="/text-search-engine/assets/search-D-rCs3QO.js"></script>
-    <script type="module" crossorigin src="/text-search-engine/assets/main-Ct6ms1TT.js"></script>
-    <link rel="stylesheet" crossorigin href="/text-search-engine/assets/main-CT1iULLC.css">
+    <script type="module" crossorigin src="/text-search-engine/assets/icons-bXkgE-xY.js"></script>
+    <script type="module" crossorigin src="/text-search-engine/assets/main-CtV0REk4.js"></script>
+    <link rel="stylesheet" crossorigin href="/text-search-engine/assets/main-CtxBfDl7.css">
   <link rel="manifest" href="/text-search-engine/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/text-search-engine/registerSW.js"></script></head>
   <body>
     <div id="root">
@@ -36,6 +57,7 @@
         <nav aria-label="搜索演示">
           <a href="/text-search-engine/">中英文拼音模糊搜索</a>
           <a href="/text-search-engine/multi-field/">对象数组多字段模糊搜索</a>
+          <a href="/text-search-engine/guide/">接入指南与选型对比</a>
         </nav>
       </main>
     </div>

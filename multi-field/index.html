@@ -7,6 +7,7 @@
     <title>对象数组多字段模糊搜索｜Text Search Engine</title>
     <meta name="description" content="用同一条查询匹配标题、描述、标签和嵌套字段，在每个命中的字段中查看高亮及字符范围。" />
     <link rel="canonical" href="https://cjinhuo.github.io/text-search-engine/multi-field/" />
+    <link rel="alternate" type="text/plain" href="https://cjinhuo.github.io/text-search-engine/llms.txt" title="LLMs.txt" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:url" content="https://cjinhuo.github.io/text-search-engine/multi-field/" />
@@ -19,13 +20,33 @@
     <meta name="twitter:description" content="用同一条查询匹配标题、描述、标签和嵌套字段，在每个命中的字段中查看高亮及字符范围。" />
     <meta name="twitter:image" content="https://cjinhuo.github.io/text-search-engine/multi-field-search.png" />
     <meta name="twitter:image:alt" content="用 jk github 匹配多个资源字段" />
-    <script src="https://lf1-cdn-tos.bytegoofy.com/obj/iconpark/icons_33805_18.5474ccb76ee11bb549826605c2cbcf62.es5.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "对象数组多字段模糊搜索｜Text Search Engine",
+        "description": "使用 createSearcher(items, { getFields }) 在标题、描述、标签数组和嵌套字段中执行中英文拼音跨字段模糊搜索，并获取每个字段的原文高亮范围。",
+        "url": "https://cjinhuo.github.io/text-search-engine/multi-field/",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "Text Search Engine",
+          "url": "https://cjinhuo.github.io/text-search-engine/"
+        }
+      }
+    </script>
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark')
+        }
+      } catch {}
+    </script>
     <script src="https://js-cdn.dynatrace.com/jstag/178598305ee/bf27173cpn/67773006ef28b6f_complete.js" crossorigin="anonymous"></script>
-    <script type="module" crossorigin src="/text-search-engine/assets/reactVendor-g7eQazPb.js"></script>
-    <script type="module" crossorigin src="/text-search-engine/assets/ui-BUTPERJC.js"></script>
+    <script type="module" crossorigin src="/text-search-engine/assets/reactVendor-9MqmGrZx.js"></script>
     <script type="module" crossorigin src="/text-search-engine/assets/search-D-rCs3QO.js"></script>
-    <script type="module" crossorigin src="/text-search-engine/assets/main-Ct6ms1TT.js"></script>
-    <link rel="stylesheet" crossorigin href="/text-search-engine/assets/main-CT1iULLC.css">
+    <script type="module" crossorigin src="/text-search-engine/assets/icons-bXkgE-xY.js"></script>
+    <script type="module" crossorigin src="/text-search-engine/assets/main-CtV0REk4.js"></script>
+    <link rel="stylesheet" crossorigin href="/text-search-engine/assets/main-CtxBfDl7.css">
   <link rel="manifest" href="/text-search-engine/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/text-search-engine/registerSW.js"></script></head>
   <body>
     <div id="root">
@@ -37,6 +58,7 @@
         <nav aria-label="搜索演示">
           <a href="/text-search-engine/">中英文拼音模糊搜索</a>
           <a href="/text-search-engine/visual/">拼音模糊匹配算法可视化</a>
+          <a href="/text-search-engine/guide/">接入指南与选型对比</a>
         </nav>
       </main>
     </div>

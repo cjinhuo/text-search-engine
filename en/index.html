@@ -8,34 +8,91 @@
   <link rel="canonical" href="https://cjinhuo.github.io/text-search-engine/en/" />
   <link rel="alternate" hreflang="zh-CN" href="https://cjinhuo.github.io/text-search-engine/guide/" />
   <link rel="alternate" hreflang="en" href="https://cjinhuo.github.io/text-search-engine/en/" />
+  <link rel="alternate" type="text/plain" href="https://cjinhuo.github.io/text-search-engine/llms.txt" title="LLMs.txt" />
   <link rel="icon" href="/text-search-engine/icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/text-search-engine/guide.css" />
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="article" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:url" content="https://cjinhuo.github.io/text-search-engine/en/" />
   <meta property="og:title" content="JavaScript Pinyin fuzzy search | Text Search Engine" />
   <meta property="og:description" content="Add Chinese, Pinyin initials, and English fuzzy search to JavaScript. Try cross-field matching and original-text highlights; compare pinyin-pro and Fuse.js." />
   <meta property="og:image" content="https://cjinhuo.github.io/text-search-engine/pinyin-search.png" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "JavaScript Pinyin fuzzy search",
+      "description": "Add Chinese, Pinyin initials, and English fuzzy search to JavaScript. Try cross-field matching and original-text highlights; compare pinyin-pro and Fuse.js.",
+      "inLanguage": "en",
+      "url": "https://cjinhuo.github.io/text-search-engine/en/",
+      "author": { "@type": "Person", "name": "cjinhuo" }
+    }
+  </script>
+  <script>
+    try {
+      if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark')
+    } catch {}
+  </script>
 <link rel="manifest" href="/text-search-engine/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/text-search-engine/registerSW.js"></script></head>
 <body>
-  <nav aria-label="Project navigation">
-    <a href="../">Interactive demo (Chinese)</a><a href="../guide/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
-    <a href="https://www.npmjs.com/package/text-search-engine">npm</a>
-    <a href="https://github.com/cjinhuo/text-search-engine">GitHub</a>
-  </nav>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 1024 1024" fill="currentColor">
+            <path d="M501.333333 85.333333C731.093333 85.333333 917.333333 271.573333 917.333333 501.333333c0 106.752-40.213333 204.117333-106.304 277.76l116.608 116.629334a37.653333 37.653333 0 0 1-50.389333 55.829333l-2.858667-2.56-118.549333-118.570667A414.208 414.208 0 0 1 501.333333 917.333333C271.573333 917.333333 85.333333 731.093333 85.333333 501.333333S271.573333 85.333333 501.333333 85.333333z m0 64.768c-189.397333 0-351.018667 161.834667-351.018666 351.232 0 189.397333 161.621333 353.130667 351.018666 353.130667 85.824 0 166.229333-33.621333 228.501334-88a37.333333 37.333333 0 0 1 17.642666-16.469333c65.066667-64.682667 106.261333-153.429333 106.261334-248.661334 0-189.397333-162.986667-351.232-352.405334-351.232zM624.512 341.333333c20.330667 0 36.821333 14.336 36.821333 32 0 16.64-14.613333 30.293333-33.28 31.850667l-3.541333 0.149333H533.333333v283.626667c0 20.096-14.336 36.373333-32 36.373333-16.64 0-30.293333-14.421333-31.850666-32.874666L469.333333 688.96V405.333333h-90.858666c-20.330667 0-36.821333-14.336-36.821334-32 0-16.64 14.613333-30.293333 33.28-31.850666l3.541334-0.149334h246.037333z" />
+          </svg>
+        </span>
+        <span>Text Search Engine</span>
+      </a>
+      <nav class="nav-links" aria-label="Project navigation">
+        <a href="../">Demo</a>
+        <a href="../multi-field/">Multi-Field</a>
+        <a href="../visual/">Visualizer</a>
+        <a href="./" aria-current="page">Guide</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle color theme">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <a class="icon-btn" href="https://chromewebstore.google.com/detail/blazwitcher-search-and-sw/fjgablnemienkegdnbihhemebmmonihg" target="_blank" rel="noreferrer" aria-label="Blazwitcher Chrome Extension" title="Blazwitcher Chrome Extension">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"></path>
+          </svg>
+        </a>
+        <a class="icon-btn" href="https://github.com/cjinhuo/text-search-engine" target="_blank" rel="noreferrer" aria-label="GitHub Repository" title="GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path>
+          </svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
   <main>
-    <p class="eyebrow">Text Search Engine · MIT</p>
+    <div class="doc-meta-row">
+      <p class="eyebrow">Text Search Engine · Guide</p>
+      <a class="doc-lang-link" href="../guide/" lang="zh-CN" hreflang="zh-CN">阅读中文文档 →</a>
+    </div>
     <h1>JavaScript Pinyin fuzzy search</h1>
     <p class="intro">Text Search Engine is a JavaScript and TypeScript npm library for searching local strings or objects in the browser or Node.js. A query can mix Chinese characters, full Pinyin, Pinyin initials, and English. Results include offsets into the original text for highlighting.</p>
+
     <h2 id="install">Install and run a quickstart</h2>
     <pre><code>npm i text-search-engine</code></pre>
     <p>These examples were verified against npm release 1.6.2. The APIs are available from 1.6.0. Save the code as <code>.mjs</code> to run it in Node.js. The examples do not use React, but 1.6.2 declares a React 16.8, 17 or 18 peer: npm may install React 18 automatically, and existing React 19 projects can hit an install conflict.</p>
+
     <h3 id="initials">1. Search an array by Pinyin initials</h3>
     <pre><code>import { searchItems } from &#x27;text-search-engine&#x27;
 
 const [hit] = searchItems([&#x27;React&#x27;, &#x27;监控平台&#x27;], &#x27;jk&#x27;)
 console.log(hit.item, hit.hitRanges)
 // 监控平台, [[0, 1]]</code></pre>
+
     <h3 id="fields">2. Match the title and hostname together</h3>
     <pre><code>import { createSearcher } from &#x27;text-search-engine&#x27;
 
@@ -46,18 +103,21 @@ const searcher = createSearcher(pages, {
 const [hit] = searcher.search(&#x27;jk github&#x27;)
 console.log(hit.fieldHitRanges)
 // { title: [[6, 7]], host: [[0, 5]] }</code></pre>
+
     <h3 id="highlight">3. Highlight matches in the original text</h3>
     <p>Continue from example 2. Ranges are inclusive UTF-16 offsets, so add 1 to the end for <code>slice</code>. In the browser, use <code>textContent</code> to fill a <code>&lt;mark&gt;</code> element rather than building HTML from raw text.</p>
     <pre><code>const [start, end] = hit.fieldHitRanges.title[0]
 console.log(hit.item.title.slice(start, end + 1))
 // 监控</code></pre>
     <p>Reuse the same <code>createSearcher</code> across keystrokes; rebuild it when the list, field text, or options change. Convert fields to strings and highlight the exact strings you passed in. Empty queries return <code>[]</code>; render the original list yourself if desired. Results keep input order by default. Supply <code>sort</code> for your own relevance ranking.</p>
+
     <h2 id="comparison">Which to choose: Text Search Engine, pinyin-pro, or Fuse.js?</h2>
     <ul>
-    <li><strong>Text Search Engine</strong>：Choose it for an in-memory list where Pinyin, English, object fields, and original-text highlighting need to work together. It is not a full-text index or a general spell corrector.</li>
-    <li><strong><a href="https://pinyin-pro.cn/use/match.html">pinyin-pro match</a></strong>：Choose it for matching individual strings or for transliteration, with your own list traversal and ranking. <code>match()</code> also returns positions; original-text highlighting is not unique to Text Search Engine.</li>
-    <li><strong><a href="https://www.fusejs.io/">Fuse.js</a> + Pinyin</strong>：Start with Fuse.js if typo tolerance and field weights matter more. Add transliterated and initial fields for Pinyin search, and map offsets in those derived fields back to the original text if you need highlights there.</li>
+      <li><strong>Text Search Engine</strong>: Choose it for an in-memory list where Pinyin, English, object fields, and original-text highlighting need to work together. It is not a full-text index or a general spell corrector.</li>
+      <li><strong><a href="https://pinyin-pro.cn/use/match.html">pinyin-pro match</a></strong>: Choose it for matching individual strings or for transliteration, with your own list traversal and ranking. <code>match()</code> also returns positions; original-text highlighting is not unique to Text Search Engine.</li>
+      <li><strong><a href="https://www.fusejs.io/">Fuse.js</a> + Pinyin</strong>: Start with Fuse.js if typo tolerance and field weights matter more. Add transliterated and initial fields for Pinyin search, and map offsets in those derived fields back to the original text if you need highlights there.</li>
     </ul>
+
     <h2 id="benchmark">A side-by-side run on the same data</h2>
     <p>This is a small comparison, not a general leaderboard. Eight queries cover initials, fields, polyphonic characters, a missing letter, a transposition, and a no-match control. The timing fixture expands seven objects to 1,000 records with numeric suffixes. First query includes setup plus <code>jk</code>; the repeated column averages 24 mixed queries on the same searcher per round. The table reports the median of 31 rounds after discarding two. Rendering, module loading, and normalizing highlight coordinates are excluded.</p>
     <div class="table-scroll" tabindex="0">
@@ -88,14 +148,33 @@ console.log(hit.item.title.slice(start, end + 1))
     </div>
     <p>Run on 2026-11-26 with Node.js 24.22.3 (Linux x64, AMD EPYC 9V74). Only the tested Fuse.js configuration matched <code>JavaScript</code> for <code>jvaascript</code>; it also returned an extra result for <code>chongfu</code>.</p>
     <p>This compares specific configurations. Fuse uses <code>threshold: 0.3</code> and <code>ignoreLocation: true</code>. A different dataset, Pinyin policy, or threshold can change the outcome. <a href="https://github.com/cjinhuo/text-search-engine/tree/master/docs/selection-benchmark">See the fixture, full output, and reproduction commands</a>.</p>
+
     <h2 id="links">Real-world use and next steps</h2>
     <ul>
-    <li>The <a href="https://www.v2ex.com/t/1165836">Blazwitcher release post</a> explains how the extension uses this library to search tabs, bookmarks, and history.</li>
-    <li>The library is listed in <a href="https://www.ruanyifeng.com/blog/2024/08/weekly-issue-314.html">Ruanyifeng Weekly #314</a>. This is a listing, not a performance endorsement.</li>
-    <li>Try the <a href="../multi-field/">multi-field demo</a> or <a href="../visual/">matching visualizer</a> (both in Chinese), or see the <a href="https://github.com/cjinhuo/text-search-engine#usage">full API and options</a>.</li>
+      <li>The <a href="https://www.v2ex.com/t/1165836">Blazwitcher release post</a> explains how the extension uses this library to search tabs, bookmarks, and history.</li>
+      <li>The library is listed in <a href="https://www.ruanyifeng.com/blog/2024/08/weekly-issue-314.html">Ruanyifeng Weekly #314</a>. This is a listing, not a performance endorsement.</li>
+      <li>Try the <a href="../multi-field/">multi-field demo</a> or <a href="../visual/">matching visualizer</a> (both in Chinese), or see the <a href="https://github.com/cjinhuo/text-search-engine#usage">full API and options</a>.</li>
     </ul>
     <p>Using a coding agent? The project includes an <a href="https://github.com/cjinhuo/text-search-engine/blob/master/.agents/skills/text-search-engine/SKILL.md">Agent Skill</a>:</p>
     <pre><code>npx skills add https://github.com/cjinhuo/text-search-engine --skill text-search-engine</code></pre>
   </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-links">
+        <a href="https://chromewebstore.google.com/detail/blazwitcher-search-and-sw/fjgablnemienkegdnbihhemebmmonihg" target="_blank" rel="noreferrer">Blazwitcher</a>
+        <a href="https://www.npmjs.com/package/text-search-engine" target="_blank" rel="noreferrer">npm</a>
+        <a href="https://github.com/cjinhuo/text-search-engine" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+      <a href="https://github.com/cjinhuo" target="_blank" rel="noreferrer" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace;">@cjinhuo</a>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('theme-toggle')?.addEventListener('click', () => {
+      const dark = document.documentElement.classList.toggle('dark')
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light') } catch {}
+    })
+  </script>
 </body>
 </html>
