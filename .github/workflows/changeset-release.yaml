@@ -14,6 +14,8 @@ env:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    outputs:
+      package_version: ${{ steps.released.outputs.version }}
 
     steps:
       - uses: actions/checkout@v4
@@ -46,3 +48,16 @@ jobs:
         with:
           script: pnpm changeset_publish
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Read released package version
+        id: released
+        run: node -p "'version=' + require('./packages/text-search-engine/package.json').version" >> "$GITHUB_OUTPUT"
+
+  github-packages:
+    needs: build-and-deploy
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/github-packages.yaml
+    with:
+      tag: latest
+      version: ${{ needs.build-and-deploy.outputs.package_version }}

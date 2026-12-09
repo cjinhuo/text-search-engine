@@ -1,0 +1,72 @@
+name: Mirror npm release to GitHub Packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: npm channel to mirror
+        type: choice
+        options: [latest, beta]
+        default: latest
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: text-search-engine-github-packages-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          registry-url: https://npm.pkg.github.com
+          scope: '@cjinhuo'
+      - name: Publish the scoped copy and verify its contents
+        id: mirror
+        working-directory: ${{ runner.temp }}
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          EXPECTED_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ -z "$EXPECTED_VERSION" ]]; then
+            EXPECTED_VERSION=$(npm view "text-search-engine@$RELEASE_TAG" version --prefer-online --registry=https://registry.npmjs.org)
+          fi
+          export EXPECTED_VERSION
+          bash "$GITHUB_WORKSPACE/packages/text-search-engine/scripts/mirror-github-package.sh"
+          echo "version=$EXPECTED_VERSION" >> "$GITHUB_OUTPUT"
+      - name: Install from GitHub Packages and check mixed Pinyin search
+        working-directory: ${{ runner.temp }}
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          EXPECTED_VERSION: ${{ steps.mirror.outputs.version }}
+        run: |
+          cd "$(mktemp -d)"
+          npm install --prefer-online --ignore-scripts --no-audit --no-fund "@cjinhuo/text-search-engine@$RELEASE_TAG"
+          node <<'JS'
+          const assert = require('node:assert/strict')
+          const name = '@cjinhuo/text-search-engine'
+          const entry = require('./package-lock.json').packages['node_modules/' + name]
+          assert.equal(entry.version, process.env.EXPECTED_VERSION)
+          assert.equal(new URL(entry.resolved).hostname, 'npm.pkg.github.com')
+          const { search } = require(name)
+          assert.deepEqual(search('重庆 GitHub', 'cqgit'), [[0, 5]])
+          console.log(name, entry.version, 'installed from GitHub Packages and matched 重庆 Git')
+          JS
