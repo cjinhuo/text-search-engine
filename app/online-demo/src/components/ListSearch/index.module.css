@@ -1,9 +1,494 @@
+.workbench {
+	background-color: var(--bg-surface);
+	border: 1px solid var(--border-subtle);
+	border-radius: 16px;
+	box-shadow: var(--shadow-card);
+	overflow: hidden;
+	transition:
+		border-color 0.2s ease,
+		box-shadow 0.2s ease;
+}
+
+.workbench:focus-within {
+	border-color: var(--border-strong);
+}
+
+.searchBar {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 0 20px;
+	height: 58px;
+	border-bottom: 1px solid var(--border-subtle);
+}
+
+.searchIcon {
+	flex-shrink: 0;
+	color: var(--ink-faint);
+	transition: color 0.15s ease;
+}
+
+.searchBar:focus-within .searchIcon {
+	color: var(--accent);
+}
+
+.searchInput {
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	border: none;
+	outline: none;
+	background: transparent;
+	color: var(--ink-primary);
+	font-size: 16px;
+	font-weight: 400;
+	letter-spacing: -0.01em;
+}
+
+.searchInput::placeholder {
+	color: var(--ink-faint);
+}
+
+.searchInput::-webkit-search-cancel-button {
+	display: none;
+}
+
+.clearBtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	border-radius: 6px;
+	border: none;
+	background: var(--bg-subtle);
+	color: var(--ink-muted);
+	cursor: pointer;
+	transition:
+		color 0.15s ease,
+		background-color 0.15s ease;
+}
+
+.clearBtn:hover {
+	color: var(--ink-primary);
+	background: var(--border-subtle);
+}
+
+.kbd {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2px 6px;
+	border-radius: 6px;
+	border: 1px solid var(--border-subtle);
+	background: var(--bg-subtle);
+	color: var(--ink-muted);
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.4;
+	user-select: none;
+	cursor: pointer;
+}
+
+.controlStrip {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	padding: 10px 20px;
+	background-color: var(--bg-canvas);
+	border-bottom: 1px solid var(--border-subtle);
+}
+
+.examplesGroup {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.stripLabel {
+	font-size: 12px;
+	color: var(--ink-faint);
+	margin-right: 2px;
+	user-select: none;
+}
+
+.exampleChip {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 3px 9px;
+	border-radius: 999px;
+	border: 1px solid var(--border-subtle);
+	background: var(--bg-surface);
+	color: var(--ink-secondary);
+	font-size: 12px;
+	line-height: 1.4;
+	cursor: pointer;
+	transition:
+		border-color 0.15s ease,
+		background-color 0.15s ease,
+		color 0.15s ease;
+}
+
+.exampleChip code {
+	font-size: 11.5px;
+	font-weight: 500;
+	color: var(--ink-primary);
+}
+
+.exampleChip span {
+	font-size: 11px;
+	color: var(--ink-faint);
+}
+
+.exampleChip:hover {
+	border-color: var(--border-strong);
+	color: var(--ink-primary);
+}
+
+.exampleChipActive {
+	border-color: var(--accent-border);
+	background: var(--accent-soft);
+}
+
+.exampleChipActive code {
+	color: var(--accent);
+}
+
+.exampleChipActive span {
+	color: var(--accent);
+	opacity: 0.85;
+}
+
+.actionsGroup {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.actionPill {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	border: 1px solid var(--border-subtle);
+	background: var(--bg-surface);
+	color: var(--ink-muted);
+	font-size: 12px;
+	cursor: pointer;
+	transition:
+		border-color 0.15s ease,
+		color 0.15s ease,
+		background-color 0.15s ease;
+}
+
+.actionPill:hover {
+	border-color: var(--border-strong);
+	color: var(--ink-primary);
+}
+
+.actionPillActive {
+	border-color: var(--accent-border);
+	background: var(--accent-soft);
+	color: var(--accent);
+}
+
+.statusDot {
+	width: 6px;
+	height: 6px;
+	border-radius: 999px;
+	background-color: var(--ink-faint);
+	transition: background-color 0.15s ease;
+}
+
+.statusDotActive {
+	background-color: var(--accent);
+}
+
+.addDrawer {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 10px 20px;
+	background-color: var(--bg-subtle);
+	border-bottom: 1px solid var(--border-subtle);
+}
+
+.addInput {
+	flex: 1;
+	min-width: 180px;
+	height: 34px;
+	padding: 0 10px;
+	border-radius: 8px;
+	border: 1px solid var(--border-subtle);
+	background: var(--bg-surface);
+	color: var(--ink-primary);
+	font-size: 13px;
+	outline: none;
+	transition: border-color 0.15s ease;
+}
+
+.addInput:focus {
+	border-color: var(--accent);
+}
+
+.addSubmitBtn {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 34px;
+	padding: 0 12px;
+	border-radius: 8px;
+	border: 1px solid transparent;
+	background: var(--ink-primary);
+	color: var(--bg-surface);
+	font-size: 12.5px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: opacity 0.15s ease;
+}
+
+.addSubmitBtn:hover {
+	opacity: 0.88;
+}
+
+.addSubmitBtn:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+.addError {
+	width: 100%;
+	font-size: 12px;
+	color: var(--danger);
+	margin: 0;
+}
+
+.telemetryBar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 9px 20px;
+	border-bottom: 1px solid var(--border-subtle);
+	font-size: 12px;
+	color: var(--ink-muted);
+}
+
+.telemetryLeft {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.telemetryLeft strong {
+	color: var(--ink-primary);
+	font-weight: 600;
+}
+
+.liveDot {
+	width: 6px;
+	height: 6px;
+	border-radius: 999px;
+	background: var(--accent);
+	box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.consoleBtn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 2px 8px;
+	border-radius: 6px;
+	border: none;
+	background: transparent;
+	color: var(--ink-faint);
+	font-size: 11.5px;
+	cursor: pointer;
+	transition:
+		color 0.15s ease,
+		background-color 0.15s ease;
+}
+
+.consoleBtn:hover {
+	color: var(--ink-secondary);
+	background: var(--bg-subtle);
+}
+
+.resultList {
+	list-style: none;
+	margin: 0;
+	padding: 6px;
+	max-height: min(62vh, 580px);
+	overflow-y: auto;
+}
+
+.resultRow {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 42px;
+	padding: 8px 14px;
+	border-radius: 10px;
+	transition: background-color 0.12s ease;
+}
+
+.resultRow:hover {
+	background-color: var(--bg-hover);
+}
+
+.rowIndex {
+	flex-shrink: 0;
+	width: 24px;
+	font-size: 11px;
+	color: var(--ink-faint);
+	user-select: none;
+	text-align: right;
+}
+
+.rowText {
+	flex: 1;
+	min-width: 0;
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--ink-primary);
+	overflow-wrap: anywhere;
+}
+
+.rowMeta {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+.rangeBadge {
+	display: none;
+	padding: 2px 7px;
+	border-radius: 6px;
+	background: var(--bg-subtle);
+	border: 1px solid var(--border-subtle);
+	color: var(--ink-muted);
+	font-size: 11px;
+	line-height: 1.4;
+}
+
+@media (min-width: 640px) {
+	.rangeBadge {
+		display: inline-block;
+	}
+}
+
 .deleteBtn {
-    display: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	border-radius: 6px;
+	border: none;
+	background: transparent;
+	color: var(--ink-faint);
+	opacity: 0;
+	cursor: pointer;
+	transition:
+		opacity 0.12s ease,
+		color 0.12s ease,
+		background-color 0.12s ease;
 }
-.listItem:hover .deleteBtn{
-    display: inline-block;
+
+.resultRow:hover .deleteBtn,
+.resultRow:focus-within .deleteBtn {
+	opacity: 1;
 }
-.clearButton{
-    cursor: pointer;
+
+.deleteBtn:hover {
+	color: var(--danger);
+	background: var(--danger-soft);
+}
+
+.emptyState {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: 56px 20px;
+	color: var(--ink-muted);
+}
+
+.emptyIcon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 12px;
+	background: var(--bg-subtle);
+	border: 1px solid var(--border-subtle);
+	color: var(--ink-faint);
+	margin-bottom: 12px;
+}
+
+.emptyState p {
+	margin: 0 0 14px;
+	font-size: 13.5px;
+}
+
+.emptyResetBtn {
+	padding: 6px 14px;
+	border-radius: 8px;
+	border: 1px solid var(--border-subtle);
+	background: var(--bg-surface);
+	color: var(--ink-primary);
+	font-size: 12.5px;
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		border-color 0.15s ease,
+		background-color 0.15s ease;
+}
+
+.emptyResetBtn:hover {
+	border-color: var(--border-strong);
+	background: var(--bg-subtle);
+}
+
+@media (max-width: 640px) {
+	.searchBar {
+		padding: 0 14px;
+		height: 52px;
+	}
+
+	.searchInput {
+		font-size: 15px;
+	}
+
+	.controlStrip,
+	.addDrawer,
+	.telemetryBar {
+		padding-left: 14px;
+		padding-right: 14px;
+	}
+
+	.resultRow {
+		padding: 8px 10px;
+	}
+
+	.rowIndex {
+		display: none;
+	}
+
+	.deleteBtn {
+		opacity: 0.65;
+	}
+
+	.kbd {
+		display: none;
+	}
 }

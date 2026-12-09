@@ -1,18 +1,24 @@
-import { IconParkNames } from '../../shared/constants'
-import IconPark from '../icon-park'
+import { Link } from 'react-router-dom'
 
 export default function Logo() {
 	return (
-		<a href='/text-search-engine/' className='flex items-center cursor-pointer bg-transparent border-0'>
-			<IconPark
-				class='text-skin-neutral-2 relative'
-				style={{ bottom: '2px' }}
-				name={IconParkNames['text-search']}
-				size='2.5rem'
-			/>
-			<div className='text-skin-neutral-3 font-medium' style={{ fontSize: 'clamp(1.1rem, 3vw, 1.875rem)' }}>
-				Text Search Engine
-			</div>
-		</a>
+		<Link
+			to='/text-search-engine/'
+			className='group inline-flex items-center gap-2.5 no-underline select-none'
+			style={{ color: 'var(--ink-primary)' }}
+		>
+			<span
+				className='inline-flex items-center justify-center w-7 h-7 rounded-lg transition-colors'
+				style={{
+					backgroundColor: 'var(--bg-subtle)',
+					border: '1px solid var(--border-subtle)',
+				}}
+			>
+				<svg viewBox='0 0 1024 1024' className='w-4 h-4' fill='currentColor' aria-hidden='true'>
+					<path d='M501.333333 85.333333C731.093333 85.333333 917.333333 271.573333 917.333333 501.333333c0 106.752-40.213333 204.117333-106.304 277.76l116.608 116.629334a37.653333 37.653333 0 0 1-50.389333 55.829333l-2.858667-2.56-118.549333-118.570667A414.208 414.208 0 0 1 501.333333 917.333333C271.573333 917.333333 85.333333 731.093333 85.333333 501.333333S271.573333 85.333333 501.333333 85.333333z m0 64.768c-189.397333 0-351.018667 161.834667-351.018666 351.232 0 189.397333 161.621333 353.130667 351.018666 353.130667 85.824 0 166.229333-33.621333 228.501334-88a37.333333 37.333333 0 0 1 17.642666-16.469333c65.066667-64.682667 106.261333-153.429333 106.261334-248.661334 0-189.397333-162.986667-351.232-352.405334-351.232zM624.512 341.333333c20.330667 0 36.821333 14.336 36.821333 32 0 16.64-14.613333 30.293333-33.28 31.850667l-3.541333 0.149333H533.333333v283.626667c0 20.096-14.336 36.373333-32 36.373333-16.64 0-30.293333-14.421333-31.850666-32.874666L469.333333 688.96V405.333333h-90.858666c-20.330667 0-36.821333-14.336-36.821334-32 0-16.64 14.613333-30.293333 33.28-31.850666l3.541334-0.149334h246.037333z' />
+				</svg>
+			</span>
+			<span className='text-[15px] font-semibold tracking-[-0.02em]'>Text Search Engine</span>
+		</Link>
 	)
 }
