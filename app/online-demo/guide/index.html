@@ -8,34 +8,91 @@
   <link rel="canonical" href="https://cjinhuo.github.io/text-search-engine/guide/" />
   <link rel="alternate" hreflang="zh-CN" href="https://cjinhuo.github.io/text-search-engine/guide/" />
   <link rel="alternate" hreflang="en" href="https://cjinhuo.github.io/text-search-engine/en/" />
+  <link rel="alternate" type="text/plain" href="https://cjinhuo.github.io/text-search-engine/llms.txt" title="LLMs.txt" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/guide.css" />
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="article" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:url" content="https://cjinhuo.github.io/text-search-engine/guide/" />
   <meta property="og:title" content="JavaScript 拼音模糊搜索：接入与选型 | Text Search Engine" />
   <meta property="og:description" content="用 Text Search Engine 在 JavaScript 中搜索中文、全拼、首字母和英文：安装、跨字段匹配、原文高亮，以及与 pinyin-pro、Fuse.js 的可复现实测。" />
   <meta property="og:image" content="https://cjinhuo.github.io/text-search-engine/pinyin-search.png" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "JavaScript 拼音模糊搜索：接入与选型",
+      "description": "用 Text Search Engine 在 JavaScript 中搜索中文、全拼、首字母和英文：安装、跨字段匹配、原文高亮，以及与 pinyin-pro、Fuse.js 的可复现实测。",
+      "inLanguage": "zh-CN",
+      "url": "https://cjinhuo.github.io/text-search-engine/guide/",
+      "author": { "@type": "Person", "name": "cjinhuo" }
+    }
+  </script>
+  <script>
+    try {
+      if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark')
+    } catch {}
+  </script>
 </head>
 <body>
-  <nav aria-label="项目导航">
-    <a href="../">在线 Demo</a><a href="../en/" lang="en" hreflang="en">English</a>
-    <a href="https://www.npmjs.com/package/text-search-engine">npm</a>
-    <a href="https://github.com/cjinhuo/text-search-engine">GitHub</a>
-  </nav>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 1024 1024" fill="currentColor">
+            <path d="M501.333333 85.333333C731.093333 85.333333 917.333333 271.573333 917.333333 501.333333c0 106.752-40.213333 204.117333-106.304 277.76l116.608 116.629334a37.653333 37.653333 0 0 1-50.389333 55.829333l-2.858667-2.56-118.549333-118.570667A414.208 414.208 0 0 1 501.333333 917.333333C271.573333 917.333333 85.333333 731.093333 85.333333 501.333333S271.573333 85.333333 501.333333 85.333333z m0 64.768c-189.397333 0-351.018667 161.834667-351.018666 351.232 0 189.397333 161.621333 353.130667 351.018666 353.130667 85.824 0 166.229333-33.621333 228.501334-88a37.333333 37.333333 0 0 1 17.642666-16.469333c65.066667-64.682667 106.261333-153.429333 106.261334-248.661334 0-189.397333-162.986667-351.232-352.405334-351.232zM624.512 341.333333c20.330667 0 36.821333 14.336 36.821333 32 0 16.64-14.613333 30.293333-33.28 31.850667l-3.541333 0.149333H533.333333v283.626667c0 20.096-14.336 36.373333-32 36.373333-16.64 0-30.293333-14.421333-31.850666-32.874666L469.333333 688.96V405.333333h-90.858666c-20.330667 0-36.821333-14.336-36.821334-32 0-16.64 14.613333-30.293333 33.28-31.850666l3.541334-0.149334h246.037333z" />
+          </svg>
+        </span>
+        <span>Text Search Engine</span>
+      </a>
+      <nav class="nav-links" aria-label="项目导航">
+        <a href="../">列表搜索</a>
+        <a href="../multi-field/">多字段</a>
+        <a href="../visual/">算法可视化</a>
+        <a href="./" aria-current="page">文档</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="切换明暗主题" title="切换明暗主题">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <a class="icon-btn" href="https://chromewebstore.google.com/detail/blazwitcher-search-and-sw/fjgablnemienkegdnbihhemebmmonihg" target="_blank" rel="noreferrer" aria-label="Blazwitcher Chrome 扩展" title="Blazwitcher Chrome 扩展">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"></path>
+          </svg>
+        </a>
+        <a class="icon-btn" href="https://github.com/cjinhuo/text-search-engine" target="_blank" rel="noreferrer" aria-label="GitHub 仓库" title="GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path>
+          </svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
   <main>
-    <p class="eyebrow">Text Search Engine · MIT</p>
+    <div class="doc-meta-row">
+      <p class="eyebrow">Text Search Engine · 接入与选型</p>
+      <a class="doc-lang-link" href="../en/" lang="en" hreflang="en">English Guide →</a>
+    </div>
     <h1>JavaScript 拼音模糊搜索：接入与选型</h1>
     <p class="intro">Text Search Engine 是一个 JavaScript / TypeScript npm 库，适合在浏览器或 Node.js 搜索一组本地字符串或对象。一个查询可以混合汉字、全拼、拼音首字母和英文；命中范围可直接用来高亮原文。</p>
+
     <h2 id="install">安装与快速开始</h2>
     <pre><code>npm i text-search-engine</code></pre>
     <p>以下示例在 npm 发布的 1.6.2 上验证，API 自 1.6.0 起可用。用 Node.js 运行时将示例保存为 <code>.mjs</code>。示例不调用 React；但 1.6.2 声明了 React 16.8、17 或 18 的 peer dependency，npm 可能自动安装 React 18，已有 React 19 的项目可能遇到安装冲突。</p>
+
     <h3 id="initials">1. 用拼音首字母搜索数组</h3>
     <pre><code>import { searchItems } from &#x27;text-search-engine&#x27;
 
 const [hit] = searchItems([&#x27;React&#x27;, &#x27;监控平台&#x27;], &#x27;jk&#x27;)
 console.log(hit.item, hit.hitRanges)
 // 监控平台, [[0, 1]]</code></pre>
+
     <h3 id="fields">2. 同时匹配标题与域名</h3>
     <pre><code>import { createSearcher } from &#x27;text-search-engine&#x27;
 
@@ -46,18 +103,21 @@ const searcher = createSearcher(pages, {
 const [hit] = searcher.search(&#x27;jk github&#x27;)
 console.log(hit.fieldHitRanges)
 // { title: [[6, 7]], host: [[0, 5]] }</code></pre>
+
     <h3 id="highlight">3. 从原文取出高亮片段</h3>
     <p>接着运行上例。区间是 UTF-16 下标，结束位置也包含在内，所以传给 <code>slice</code> 时加 1。浏览器中可用 <code>textContent</code> 填充 <code>&lt;mark&gt;</code>，不要把原始字符串拼成 HTML。</p>
     <pre><code>const [start, end] = hit.fieldHitRanges.title[0]
 console.log(hit.item.title.slice(start, end + 1))
 // 监控</code></pre>
     <p>每次输入变化，复用同一个 <code>createSearcher</code>；列表、字段值或选项变了再重建。字段需转成字符串；区间针对转换后的精确字符串。空查询返回 <code>[]</code>，要展示全量列表，请在调用侧处理。默认维持输入顺序；业务需要相关性排序时，在 <code>sort</code> 中明确规则。</p>
+
     <h2 id="comparison">怎么选：Text Search Engine、pinyin-pro 还是 Fuse.js？</h2>
     <ul>
-    <li><strong>Text Search Engine</strong>：已经有一组本地列表，想让拼音、英文、对象字段及原文高亮一起工作。它不是全文索引，也不是通用拼写纠错库。</li>
-    <li><strong><a href="https://pinyin-pro.cn/use/match.html">pinyin-pro match</a></strong>：主要做单条字符串匹配或拼音转换，想自己管列表遍历和排序。<code>match()</code> 会返回匹配下标；原文高亮并非本库独有。</li>
-    <li><strong><a href="https://www.fusejs.io/">Fuse.js</a> + Pinyin</strong>：更看重英文拼写误差与字段权重时，先试 Fuse.js。要把中文转成全拼和首字母，需要预处理；若要高亮原文字，还要把拼音字段下标映射回原文。</li>
+      <li><strong>Text Search Engine</strong>：已经有一组本地列表，想让拼音、英文、对象字段及原文高亮一起工作。它不是全文索引，也不是通用拼写纠错库。</li>
+      <li><strong><a href="https://pinyin-pro.cn/use/match.html">pinyin-pro match</a></strong>：主要做单条字符串匹配或拼音转换，想自己管列表遍历和排序。<code>match()</code> 会返回匹配下标；原文高亮并非本库独有。</li>
+      <li><strong><a href="https://www.fusejs.io/">Fuse.js</a> + Pinyin</strong>：更看重英文拼写误差与字段权重时，先试 Fuse.js。要把中文转成全拼和首字母，需要预处理；若要高亮原文字，还要把拼音字段下标映射回原文。</li>
     </ul>
+
     <h2 id="benchmark">用同一组数据实测</h2>
     <p>小型对照，不是全局排名。8 个查询覆盖首字母、跨字段、多音字、漏字母、换位和无匹配；耗时样本把这 7 条对象扩成 1,000 条带数字后缀的记录。首次包含构造和首个 <code>jk</code> 查询；重复查询复用同一搜索器，以 24 次混合查询的平均耗时作为每轮样本。表中为 31 轮中位数（丢弃前 2 轮），不含渲染、模块加载或高亮区间归一化。</p>
     <div class="table-scroll" tabindex="0">
@@ -88,14 +148,33 @@ console.log(hit.item.title.slice(start, end + 1))
     </div>
     <p>用 Node.js 24.22.3（Linux x64，AMD EPYC 9V74）于 2026-11-26 运行。换位拼写 <code>jvaascript</code> 只有本次的 Fuse.js 配置命中了 <code>JavaScript</code>；<code>chongfu</code> 则在该配置下多返回了一项。</p>
     <p>本次只比较选定配置。Fuse 的 <code>threshold</code> 为 <code>0.3</code>、<code>ignoreLocation</code> 为 <code>true</code>。换数据、拼音转换规则或阈值，结果会变。 <a href="https://github.com/cjinhuo/text-search-engine/tree/master/docs/selection-benchmark">查看数据、完整输出及复现命令</a>。</p>
+
     <h2 id="links">实际项目与下一步</h2>
     <ul>
-    <li><a href="https://www.v2ex.com/t/1165836">Blazwitcher 的发布帖</a>介绍了如何用这个库搜索浏览器标签、书签和历史记录。</li>
-    <li><a href="https://www.ruanyifeng.com/blog/2024/08/weekly-issue-314.html">阮一峰科技爱好者周刊 #314</a>收录了本项目；这不是性能背书。</li>
-    <li>试试<a href="../multi-field/">对象多字段 Demo</a>、<a href="../visual/">匹配过程可视化</a>，或查看 <a href="https://github.com/cjinhuo/text-search-engine/blob/master/docs/README_zh.md">完整 API 和配置</a>。</li>
+      <li><a href="https://www.v2ex.com/t/1165836">Blazwitcher 的发布帖</a>介绍了如何用这个库搜索浏览器标签、书签和历史记录。</li>
+      <li><a href="https://www.ruanyifeng.com/blog/2024/08/weekly-issue-314.html">阮一峰科技爱好者周刊 #314</a>收录了本项目；这不是性能背书。</li>
+      <li>试试<a href="../multi-field/">对象多字段 Demo</a>、<a href="../visual/">匹配过程可视化</a>，或查看 <a href="https://github.com/cjinhuo/text-search-engine/blob/master/docs/README_zh.md">完整 API 和配置</a>。</li>
     </ul>
     <p>用编程 Agent 接入？项目已提供 <a href="https://github.com/cjinhuo/text-search-engine/blob/master/.agents/skills/text-search-engine/SKILL.md">Agent Skill</a>：</p>
     <pre><code>npx skills add https://github.com/cjinhuo/text-search-engine --skill text-search-engine</code></pre>
   </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-links">
+        <a href="https://chromewebstore.google.com/detail/blazwitcher-search-and-sw/fjgablnemienkegdnbihhemebmmonihg" target="_blank" rel="noreferrer">Blazwitcher</a>
+        <a href="https://www.npmjs.com/package/text-search-engine" target="_blank" rel="noreferrer">npm</a>
+        <a href="https://github.com/cjinhuo/text-search-engine" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+      <a href="https://github.com/cjinhuo" target="_blank" rel="noreferrer" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace;">@cjinhuo</a>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('theme-toggle')?.addEventListener('click', () => {
+      const dark = document.documentElement.classList.toggle('dark')
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light') } catch {}
+    })
+  </script>
 </body>
 </html>

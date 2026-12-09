@@ -1,71 +1,143 @@
-html {
-  --color-neutral-1: #171717;
-  --color-neutral-2: #262626;
-  --color-neutral-3: #404040;
-  --color-neutral-4: #525252;
-  --color-neutral-5: #737373;
-  --color-neutral-6: #a3a3a3;
-  --color-neutral-7: #d4d4d4;
-  --color-neutral-8: #e5e5e5;
-  --color-neutral-9: #f5f5f5;
-  --color-neutral-10: #fafafa;
+:root {
+	color-scheme: light;
 
-  --color-normal-bg: #eeeeee;
-  --color-normal-bg-reverse: rgb(6, 12, 18);
+	--bg-canvas: #fafafa;
+	--bg-surface: #ffffff;
+	--bg-subtle: #f4f4f5;
+	--bg-hover: #f4f4f5;
+	--bg-header: rgba(250, 250, 250, 0.84);
+	--bg-radial: rgba(15, 23, 42, 0.028);
 
-  --color-linear-bg-start: rgb(255, 255, 255);
-  --color-linear-bg-end: rgb(230, 236, 242, 0);
-  --color-link-href: rgb(90, 160, 223);
+	--border-subtle: rgba(9, 9, 11, 0.08);
+	--border-strong: rgba(9, 9, 11, 0.14);
 
-  --color-highlight-bg:yellow;
-  --color-highlight-bg-hover:orange;
+	--ink-primary: #09090b;
+	--ink-secondary: #52525b;
+	--ink-muted: #71717a;
+	--ink-faint: #a1a1aa;
 
+	--accent: #0f766e;
+	--accent-hover: #115e59;
+	--accent-soft: rgba(15, 118, 110, 0.08);
+	--accent-border: rgba(15, 118, 110, 0.24);
+
+	--highlight-bg: #c6f6ec;
+	--highlight-ink: #0a5c55;
+	--highlight-underline: #0d9488;
+
+	--danger: #dc2626;
+	--danger-soft: rgba(220, 38, 38, 0.08);
+	--danger-border: rgba(220, 38, 38, 0.24);
+
+	--amber-soft: rgba(217, 119, 6, 0.14);
+	--amber-border: rgba(217, 119, 6, 0.35);
+	--amber-ink: #92400e;
+
+	--blue-soft: rgba(37, 99, 235, 0.1);
+	--blue-border: rgba(37, 99, 235, 0.28);
+	--blue-ink: #1d4ed8;
+
+	--shadow-card: 0 1px 2px rgba(9, 9, 11, 0.04), 0 12px 32px -16px rgba(9, 9, 11, 0.08);
+	--shadow-float: 0 8px 28px -8px rgba(9, 9, 11, 0.14);
+
+	/* Legacy neutral scale aliases kept for smooth token interoperability */
+	--color-neutral-1: #09090b;
+	--color-neutral-2: #18181b;
+	--color-neutral-3: #27272a;
+	--color-neutral-4: #3f3f46;
+	--color-neutral-5: #71717a;
+	--color-neutral-6: #a1a1aa;
+	--color-neutral-7: #d4d4d8;
+	--color-neutral-8: #e4e4e7;
+	--color-neutral-9: #f4f4f5;
+	--color-neutral-10: #ffffff;
+
+	--color-normal-bg: var(--bg-canvas);
+	--color-normal-bg-reverse: #09090b;
+	--color-linear-bg-start: var(--bg-surface);
+	--color-linear-bg-end: var(--bg-canvas);
+	--color-link-href: var(--accent);
+	--color-highlight-bg: var(--highlight-bg);
+	--color-highlight-bg-hover: rgba(13, 148, 136, 0.24);
 }
-
 
 .dark {
-  --color-neutral-10: #171717;
-  --color-neutral-9: #262626;
-  --color-neutral-8: #404040;
-  --color-neutral-7: #525252;
-  --color-neutral-6: #737373;
-  --color-neutral-5: #a3a3a3;
-  --color-neutral-4: #d4d4d4;
-  --color-neutral-3: #e5e5e5;
-  --color-neutral-2: #f5f5f5;
-  --color-neutral-1: #fafafa;
+	color-scheme: dark;
 
-  --color-normal-bg: rgb(6, 12, 18);
-  --color-normal-bg-reverse: rgb(230, 236, 242);
+	--bg-canvas: #09090b;
+	--bg-surface: #111113;
+	--bg-subtle: #18181b;
+	--bg-hover: #1c1c20;
+	--bg-header: rgba(9, 9, 11, 0.82);
+	--bg-radial: rgba(45, 212, 191, 0.04);
 
-  --color-linear-bg-start: rgb(6, 12, 18);
-  --color-linear-bg-end: rgba(36, 36, 36, 0.8);
-  --color-link-href: rgb(90, 160, 223);
+	--border-subtle: rgba(255, 255, 255, 0.08);
+	--border-strong: rgba(255, 255, 255, 0.16);
 
-  --color-highlight-bg:#A68800;
+	--ink-primary: #fafafa;
+	--ink-secondary: #a1a1aa;
+	--ink-muted: #71717a;
+	--ink-faint: #52525b;
+
+	--accent: #2dd4bf;
+	--accent-hover: #5eead4;
+	--accent-soft: rgba(45, 212, 191, 0.11);
+	--accent-border: rgba(45, 212, 191, 0.28);
+
+	--highlight-bg: rgba(45, 212, 191, 0.18);
+	--highlight-ink: #5eead4;
+	--highlight-underline: rgba(45, 212, 191, 0.45);
+
+	--danger: #f87171;
+	--danger-soft: rgba(248, 113, 113, 0.12);
+	--danger-border: rgba(248, 113, 113, 0.28);
+
+	--amber-soft: rgba(251, 191, 36, 0.14);
+	--amber-border: rgba(251, 191, 36, 0.35);
+	--amber-ink: #fcd34d;
+
+	--blue-soft: rgba(96, 165, 250, 0.14);
+	--blue-border: rgba(96, 165, 250, 0.32);
+	--blue-ink: #93c5fd;
+
+	--shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 16px 40px -20px rgba(0, 0, 0, 0.7);
+	--shadow-float: 0 12px 32px -8px rgba(0, 0, 0, 0.72);
+
+	--color-neutral-10: #111113;
+	--color-neutral-9: #18181b;
+	--color-neutral-8: #27272a;
+	--color-neutral-7: #3f3f46;
+	--color-neutral-6: #52525b;
+	--color-neutral-5: #a1a1aa;
+	--color-neutral-4: #d4d4d8;
+	--color-neutral-3: #e4e4e7;
+	--color-neutral-2: #f4f4f5;
+	--color-neutral-1: #fafafa;
+
+	--color-normal-bg: var(--bg-canvas);
+	--color-normal-bg-reverse: #fafafa;
+	--color-linear-bg-start: var(--bg-surface);
+	--color-linear-bg-end: var(--bg-canvas);
+	--color-link-href: var(--accent);
+	--color-highlight-bg: var(--highlight-bg);
+	--color-highlight-bg-hover: rgba(45, 212, 191, 0.28);
 }
 
-/* ::selection {
-  color: var(--color-neutral-9);
-  background-color: var(--color-normal-bg-reverse);
-} */
-
-/* scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
+	width: 6px;
+	height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-normal-bg);
-  border-radius: 10px;
+	background: transparent;
 }
 
-/* -webkit-scrollbar-corner: 当同时有垂直滚动条和水平滚动条时交汇的部分 */
-::-webkit-scrollbar-thumb, ::-webkit-scrollbar-corner {
-  background: var(--color-neutral-7);
-  border-radius: 10px;
+::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-corner {
+	background: var(--border-strong);
+	border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-neutral-6);
+	background: var(--ink-faint);
 }

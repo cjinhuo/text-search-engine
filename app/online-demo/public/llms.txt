@@ -1,0 +1,51 @@
+# Text Search Engine
+
+> JavaScript / TypeScript fuzzy search library for Chinese characters, full Pinyin, Pinyin initials, polyphonic (heteronym) characters, and English. Works in browsers and Node.js, supports single-string matching, string lists, and multi-field object search, and returns exact UTF-16 original-text highlight ranges.
+
+## Installation
+
+```bash
+npm i text-search-engine
+```
+
+Agent Skill (for coding agents):
+
+```bash
+npx skills add https://github.com/cjinhuo/text-search-engine --skill text-search-engine
+```
+
+## Core APIs
+
+- `search(source, target, options?)`: Fuzzy match a single string and return inclusive `[start, end]` UTF-16 hit ranges.
+- `highlightMatches(source, target, options?)`: Return formatted match highlights.
+- `searchItems(items, query, options?)`: Search a string array or object array once (`>= 1.6.0`).
+- `createSearcher(items, options?)`: Create a reusable cached searcher across keystrokes (`getText` or `getFields` for multi-field search with per-field `fieldHitRanges`, plus optional `sort`).
+- `text-search-engine/react`: React helpers `HighlightWithRanges` and `HighlightWithTarget`.
+
+## Quick Examples
+
+```ts
+import { createSearcher, searchItems } from 'text-search-engine'
+
+// 1. Pinyin initials search on a string array
+const [hit] = searchItems(['React', '监控平台'], 'jk')
+// hit.item === '监控平台', hit.hitRanges === [[0, 1]]
+
+// 2. Multi-field object search with per-field highlight ranges
+const pages = [{ title: 'React 监控平台', host: 'github.com' }]
+const searcher = createSearcher(pages, {
+  getFields: ({ title, host }) => ({ title, host }),
+})
+const [result] = searcher.search('jk github')
+// result.fieldHitRanges === { title: [[6, 7]], host: [[0, 5]] }
+```
+
+## Pages & Resources
+
+- [Interactive List Demo (ZH)](https://cjinhuo.github.io/text-search-engine/): Live Pinyin and English fuzzy filtering over 250+ universities.
+- [Multi-Field Object Demo (ZH)](https://cjinhuo.github.io/text-search-engine/multi-field/): Cross-field search across title, description, tags, and nested host with JSON range inspection.
+- [DP Algorithm Visualizer (ZH)](https://cjinhuo.github.io/text-search-engine/visual/): Step-by-step boundary mapping, dynamic programming score table, and backtrack path visualization.
+- [Quickstart & Comparison Guide (ZH)](https://cjinhuo.github.io/text-search-engine/guide/): Installation, runnable examples, and reproducible benchmark against pinyin-pro and Fuse.js.
+- [Quickstart & Comparison Guide (EN)](https://cjinhuo.github.io/text-search-engine/en/): English guide and comparison.
+- [GitHub Repository](https://github.com/cjinhuo/text-search-engine): Source code, full API docs, and selection benchmark.
+- [npm Package](https://www.npmjs.com/package/text-search-engine): Package releases (MIT license).
