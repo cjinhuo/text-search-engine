@@ -24,6 +24,45 @@ describe('search', () => {
 		expect(searchByBoundaryMapping(mappingData, 'i', 3, 5)).toBeUndefined()
 	})
 
+	test('every reading of a heteronym should continue from the character before it', () => {
+		const pinyinMap = {
+			成: ['cheng'],
+			厂: ['chang'],
+			长: ['chang', 'zhang'],
+			参: ['can', 'shen', 'cen'],
+			陈: ['chen'],
+			带: ['dai'],
+			胺: ['an', 'e'],
+			椊: ['zu', 'cui'],
+			眙: ['yi', 'chi'],
+		}
+		const hit = (source: string, target: string) =>
+			searchByBoundaryMapping(extractBoundaryMapping(source, pinyinMap), target, 0, source.length)
+
+		expect(hit('成长', 'cz')).toEqual([[0, 1]])
+		expect(hit('厂长', 'cz')).toEqual([[0, 1]])
+		expect(hit('陈参', 'cs')).toEqual([[0, 1]])
+		expect(hit('成长', 'czh')).toEqual([[0, 1]])
+		expect(hit('成长', 'cc')).toEqual([[0, 1]])
+		expect(hit('a成长', 'acz')).toEqual([[0, 2]])
+		// one range, the two characters are next to each other
+		expect(hit('带胺', '带e')).toEqual([[0, 1]])
+		// threw a TypeError before
+		expect(hit('椊眙胺', 'cchie')).toEqual([[0, 2]])
+		// not only heteronyms: the literal 陈 and its pinyin both start from the first 陈
+		expect(hit('陈陈', '陈c')).toEqual([[0, 1]])
+		// one character can not be matched with two of its readings
+		expect(hit('长', 'cz')).toBeUndefined()
+		expect(hit('成长', 'ccz')).toBeUndefined()
+		// partial slice with startIndex > 0 should use the sliced character-entry offset
+		const sliced = extractBoundaryMapping('xx成长yy', pinyinMap)
+		expect(searchByBoundaryMapping(sliced, 'cz', 2, 4)).toEqual([[2, 3]])
+		expect(searchByBoundaryMapping(sliced, 'czh', 2, 4)).toEqual([[2, 3]])
+		const repeatedPrefix = extractBoundaryMapping('长成长', pinyinMap)
+		expect(searchByBoundaryMapping(repeatedPrefix, 'cz', 1, 3)).toEqual([[1, 2]])
+		expect(searchByBoundaryMapping(repeatedPrefix, 'cz', 0, 1)).toBeUndefined()
+	})
+
 	test('bounded DP search should preserve long-tail and repeated-character results', () => {
 		expect(search(`a_b_c_d_e_f${'x'.repeat(1_000)}`, 'abcdef')).toEqual([
 			[0, 0],
@@ -195,4 +234,14 @@ test('common words with a second reading match their pinyin', () => {
 	expect(search('成都', 'chengdu')).toBeDefined()
 	expect(search('大厦', 'dasha')).toBeDefined()
 	expect(search('调整', 'tiaozheng')).toBeDefined()
+	expect(search('成长', 'cz')).toEqual([[0, 1]])
+	expect(search('厂长', 'cz')).toEqual([[0, 1]])
+	expect(search('陈参', 'cs')).toEqual([[0, 1]])
+	expect(search('带胺', '带e')).toEqual([[0, 1]])
+	expect(search('椊眙胺', 'cchie')).toEqual([[0, 2]])
+	expect(search('a 成长', 'a cz')).toEqual([[0, 3]])
+	expect(search('a 成长', 'a cz', { mergeSpaces: false })).toEqual([
+		[0, 0],
+		[2, 3],
+	])
 })

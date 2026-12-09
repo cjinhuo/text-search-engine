@@ -55,9 +55,8 @@ export default defineConfig({
 				manualChunks: {
 					// 把相关包单独打包成一个文件
 					reactVendor: ['react', 'react-dom', 'react-router-dom'],
-					//
 					search: ['text-search-engine'],
-					ui: ['@mui/material', '@mui/styles', '@emotion/react', '@emotion/styled'],
+					icons: ['lucide-react'],
 				},
 			},
 		},

@@ -1,5 +1,11 @@
 # text-search-engine
 
+## 1.6.3
+
+### Patch Changes
+
+- fix: match every reading of a heteronym from the character before it (`cz` finds 成长) @bardrop · 2026-12-09 · [#dc3e3fac](https://github.com/cjinhuo/text-search-engine/commit/dc3e3fac1212889e1b4e7312e88f6225e63b60c7)
+
 ## 1.6.2
 
 ### Patch Changes
