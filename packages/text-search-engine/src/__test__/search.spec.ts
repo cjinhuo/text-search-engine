@@ -63,6 +63,27 @@ describe('search', () => {
 		expect(searchByBoundaryMapping(repeatedPrefix, 'cz', 0, 1)).toBeUndefined()
 	})
 
+	test('the next letter should continue a match even if an earlier match scored higher', () => {
+		// the `y` of 云 (yun) follows 易 and scores higher, but `in` can only continue the `y` of 音 (yin)
+		expect(search('网易云音乐', 'wyyinyue')).toEqual([
+			[0, 1],
+			[3, 4],
+		])
+		// the `d` of 电 (dian) follows 国, but `ong` can only continue the `d` of 动 (dong)
+		expect(search('中国电动车', 'zgdong')).toEqual([
+			[0, 1],
+			[3, 3],
+		])
+		expect(search('百度地图', 'baiditu')).toEqual([
+			[0, 0],
+			[2, 3],
+		])
+		expect(search('A站最新做法', 'azuo')).toEqual([
+			[0, 0],
+			[4, 4],
+		])
+	})
+
 	test('bounded DP search should preserve long-tail and repeated-character results', () => {
 		expect(search(`a_b_c_d_e_f${'x'.repeat(1_000)}`, 'abcdef')).toEqual([
 			[0, 0],
