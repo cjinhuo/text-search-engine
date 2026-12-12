@@ -81,6 +81,12 @@ export function searchByBoundaryMapping(data: SourceMappingData, target: string,
 	const dpScores: number[] = Array(dpTableLength).fill(0)
 	// dpMatchPath: [start：匹配开始的原文字符下标, end：匹配结束的原文字符下标, matchedLetters：匹配的字母个数]
 	const dpMatchPath: [number, number, number][][] = Array.from({ length: dpTableLength }, () => Array(targetLength))
+	// [dpTable 的值, 得分]：得分低于本轮更早命中的匹配不会写入 dpTable，但下一个字母可能只能接着它连续匹配，
+	// 例如"网易云音乐"输入 wyyinyue，云的 y 紧跟易所以得分更高，但 i 只能接在音的 y 后面
+	// [dpTable item, score] of a match that scores lower than an earlier match of the same letter. It is not written to
+	// dpTable, but the next letter may only be able to continue this one: for '网易云音乐' and 'wyyinyue', the `y` of 云
+	// (yun) scores higher because it follows 易, but `i` can only continue the `y` of 音 (yin)
+	const dpLowerMatches: ([number[], number] | undefined)[] = Array(dpTableLength)
 
 	// 遍历次数统计
 
@@ -101,6 +107,7 @@ export function searchByBoundaryMapping(data: SourceMappingData, target: string,
 
 		let currentDpTableItem = dpTable[matchedPinyinIndex - 1]
 		let currentScore = dpScores[matchedPinyinIndex - 1]
+		let currentLowerMatch = dpLowerMatches[matchedPinyinIndex - 1]
 		// 多音字的每个读音都从该字之前的状态开始，例如"成长" cheng chang zhang，输入 cz，遍历 zhang 的 z 时，
 		// 上一轮的 c 可能已命中 chang 的 c，此时应取"成"的状态
 		// every reading of a heteronym starts from the state before the character: for source '成长' (cheng, chang, zhang)
@@ -119,6 +126,7 @@ export function searchByBoundaryMapping(data: SourceMappingData, target: string,
 		// then iterate d, score is [0, 1*2+1, 1*2+1, 1*2+1, 2*2+1]
 		dpScores[matchedPinyinIndex - 1] = 0
 		dpTable[matchedPinyinIndex - 1] = defaultDpTableValue
+		dpLowerMatches[matchedPinyinIndex - 1] = undefined
 
 		// 标记是否找到当前字符的有效匹配
 		let foundValidMatchForCurrentChar = false
@@ -134,12 +142,17 @@ export function searchByBoundaryMapping(data: SourceMappingData, target: string,
 				charEntryTableItem = currentDpTableItem
 				charEntryScore = currentScore
 			}
-			const prevScore = isReadingStart ? charEntryScore : currentScore
+			// 读音内的字母优先接着上一轮在前一个下标的低分匹配
+			// inside a reading, continue the lower match of the last row at the previous index if there is one
+			const lowerMatch = isReadingStart ? undefined : currentLowerMatch
+			const prevScore = isReadingStart ? charEntryScore : lowerMatch ? lowerMatch[1] : currentScore
 			// character => a chinese character or a latin
 			// letter => a letter of pinyin
 			const [prevMatchedCharacters, prevMatchedLetters, prevBoundaryStart, prevBoundaryEnd] = isReadingStart
 				? charEntryTableItem
-				: currentDpTableItem
+				: lowerMatch
+					? lowerMatch[0]
+					: currentDpTableItem
 			// 提前缓存未计算的 score 和 dpTable 作为下一次的判断，因为当前 for 循环会从命中的下标遍历至结尾
 			// 例如 noo，输入 no，首次遍历 o 时拿到 n 的 dpTable [1, 1, 0, 0]，遍历第二个 o 时应拿到 [0, 0, -1, -1]，
 			// 而不是 [2, 2, 1, 1]，只有在上面首次遍历才缓存了上一次的 dpTable 和 score
@@ -147,6 +160,8 @@ export function searchByBoundaryMapping(data: SourceMappingData, target: string,
 			// then iterate the second 'o', score should be 0 instead of 3
 			currentDpTableItem = dpTable[matchedPinyinIndex]
 			currentScore = dpScores[matchedPinyinIndex]
+			currentLowerMatch = dpLowerMatches[matchedPinyinIndex]
+			dpLowerMatches[matchedPinyinIndex] = undefined
 
 			// 的dedi 的 =>[x, y] d => [x, y+1] e => [x, y+1] d => [x, y+2] di => [x, y+2]
 			const isNewWord = isReadingStart && prevBoundaryStart !== charIndex - startBoundary
@@ -166,17 +181,18 @@ export function searchByBoundaryMapping(data: SourceMappingData, target: string,
 				const computedScore = prevScore + (prevMatchedLetters * 2 + 1)
 
 				const matchedLettersCount = prevMatchedLetters + 1
+				// prevMatchedCharacters + ~~isNewWord:means the count of continuous matched characters
+				const matchedTableItem = [
+					prevMatchedCharacters + ~~isNewWord,
+					matchedLettersCount,
+					boundary[matchedPinyinIndex][0] - startBoundary,
+					boundary[matchedPinyinIndex][1] - endBoundary,
+				]
 				// only update the state when the score is greater than or equal to the previous score
 				// for example, source: 'no_node', input: 'nod', it will match the second 'n'.(no_'nod'e)
 				if (computedScore >= dpScores[matchedPinyinIndex - 1]) {
 					dpScores[matchedPinyinIndex] = computedScore
-					// prevMatchedCharacters + ~~isNewWord:means the count of continuous matched characters
-					dpTable[matchedPinyinIndex] = [
-						prevMatchedCharacters + ~~isNewWord,
-						matchedLettersCount,
-						boundary[matchedPinyinIndex][0] - startBoundary,
-						boundary[matchedPinyinIndex][1] - endBoundary,
-					]
+					dpTable[matchedPinyinIndex] = matchedTableItem
 
 					const originalStringIndex = boundary[matchedPinyinIndex][0] - startBoundary
 					// 只有当前得分 大于 前面，才需要替换 dpMatchPath，不然就命中前面，比如 no_no 输入 no 命中第一次的 no
@@ -196,6 +212,7 @@ export function searchByBoundaryMapping(data: SourceMappingData, target: string,
 					}
 					continue
 				}
+				dpLowerMatches[matchedPinyinIndex] = [matchedTableItem, computedScore]
 			}
 
 			dpScores[matchedPinyinIndex] = dpScores[matchedPinyinIndex - 1]
