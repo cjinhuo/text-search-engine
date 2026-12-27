@@ -83,6 +83,7 @@ function simulateDP(source: string, target: string): SimulationResult {
 	const dpMatchPath: (number[] | undefined)[][] = Array.from({ length: pinyinLength + 1 }, () =>
 		Array(targetLength).fill(undefined)
 	)
+	const dpLowerMatches: ([number[], number] | undefined)[] = Array(pinyinLength + 1)
 
 	const steps: Step[] = []
 	let stepCount = 0
@@ -98,7 +99,7 @@ function simulateDP(source: string, target: string): SimulationResult {
 			matchPositions: [...matchPositions],
 			pinyinString,
 			target,
-			explanation: '初始化 dpTable 为 [0,0,-1,-1]，dpScores 全为 0，dpMatchPath 为空',
+			explanation: '初始化 dpTable 为 [0,0,-1,-1]，dpScores 全为 0，dpMatchPath 与 dpLowerMatches 为空',
 		},
 		dpTable: dpTable.map((row) => [...row]),
 		dpScores: [...dpScores],
@@ -111,6 +112,7 @@ function simulateDP(source: string, target: string): SimulationResult {
 
 		let currentDpTableItem = [...dpTable[matchedPinyinIndex - 1]]
 		let currentScore = dpScores[matchedPinyinIndex - 1]
+		let currentLowerMatch = dpLowerMatches[matchedPinyinIndex - 1]
 		const firstCharStart = originalIndices[boundary[matchedPinyinIndex][0]]
 		const hasCharEntry = matchIndex === 0 || firstCharStart > matchPositions[matchIndex - 1]
 		let charEntryTableItem = hasCharEntry ? [...dpTable[firstCharStart]] : [...defaultDpTableValue]
@@ -118,6 +120,7 @@ function simulateDP(source: string, target: string): SimulationResult {
 
 		dpScores[matchedPinyinIndex - 1] = 0
 		dpTable[matchedPinyinIndex - 1] = [...defaultDpTableValue]
+		dpLowerMatches[matchedPinyinIndex - 1] = undefined
 
 		let foundValidMatchForCurrentChar = false
 
@@ -128,14 +131,19 @@ function simulateDP(source: string, target: string): SimulationResult {
 				charEntryTableItem = [...currentDpTableItem]
 				charEntryScore = currentScore
 			}
-			const prevScore = isReadingStart ? charEntryScore : currentScore
+			const lowerMatch = isReadingStart ? undefined : currentLowerMatch
+			const prevScore = isReadingStart ? charEntryScore : lowerMatch ? lowerMatch[1] : currentScore
 			const [prevMatchedCharacters, prevMatchedLetters, prevBoundaryStart, prevBoundaryEnd] = isReadingStart
 				? charEntryTableItem
-				: currentDpTableItem
+				: lowerMatch
+					? lowerMatch[0]
+					: currentDpTableItem
 
 			// 缓存下一个位置的值
 			currentDpTableItem = [...dpTable[matchedPinyinIndex]]
 			currentScore = dpScores[matchedPinyinIndex]
+			currentLowerMatch = dpLowerMatches[matchedPinyinIndex]
+			dpLowerMatches[matchedPinyinIndex] = undefined
 
 			const isNewWord = isReadingStart && prevBoundaryStart !== charIndex - startBoundary
 
@@ -154,21 +162,23 @@ function simulateDP(source: string, target: string): SimulationResult {
 			let newScoreValue: number | null = null
 			let updatedDpTable: number[] | null = null
 			let updatedDpMatchPath: number[] | null = null
+			let savedLowerMatch: [number[], number] | undefined
 			let gapValue: number | undefined
 			let finalDpTable: number[] | undefined
 
 			if (isEqual && (isNewWord || isContinuation) && (matchIndex === 0 || prevScore > 0)) {
 				const newScore = prevScore + prevMatchedLetters * 2 + 1
 				const matchedLettersCount = prevMatchedLetters + 1
+				const matchedTableItem = [
+					prevMatchedCharacters + ~~isNewWord,
+					matchedLettersCount,
+					boundary[matchedPinyinIndex][0] - startBoundary,
+					boundary[matchedPinyinIndex][1] - endBoundary,
+				]
 
 				if (newScore >= dpScores[matchedPinyinIndex - 1]) {
 					dpScores[matchedPinyinIndex] = newScore
-					dpTable[matchedPinyinIndex] = [
-						prevMatchedCharacters + ~~isNewWord,
-						matchedLettersCount,
-						boundary[matchedPinyinIndex][0] - startBoundary,
-						boundary[matchedPinyinIndex][1] - endBoundary,
-					]
+					dpTable[matchedPinyinIndex] = matchedTableItem
 
 					const originalStringIndex = boundary[matchedPinyinIndex][0] - startBoundary
 					const newMatched = newScore > dpScores[matchedPinyinIndex - 1]
@@ -183,13 +193,16 @@ function simulateDP(source: string, target: string): SimulationResult {
 					const matchedPathEntry = dpMatchPath[matchedPinyinIndex][matchIndex]
 					updatedDpMatchPath = matchedPathEntry ? [...matchedPathEntry] : null
 				} else {
+					dpLowerMatches[matchedPinyinIndex] = [matchedTableItem, newScore]
+					savedLowerMatch = [[...matchedTableItem], newScore]
+
 					dpScores[matchedPinyinIndex] = dpScores[matchedPinyinIndex - 1]
 					dpMatchPath[matchedPinyinIndex][matchIndex] = dpMatchPath[matchedPinyinIndex - 1][matchIndex]
 
 					const gap = charIndex - startBoundary - dpTable[matchedPinyinIndex - 1][2]
 					dpTable[matchedPinyinIndex] = gap === 0 ? [...dpTable[matchedPinyinIndex - 1]] : [...defaultDpTableValue]
 
-					matchResult = '得分不足 · 保持原状态'
+					matchResult = '得分不足 · 暂存低分匹配并保持原状态'
 					gapValue = gap
 					finalDpTable = [...dpTable[matchedPinyinIndex]]
 				}
@@ -221,10 +234,12 @@ function simulateDP(source: string, target: string): SimulationResult {
 					prevScore,
 					prevMatchedCharacters,
 					prevMatchedLetters,
+					...(lowerMatch ? { continuedLowerMatch: [[...lowerMatch[0]], lowerMatch[1]] } : {}),
 					matchResult,
 					newScoreValue,
 					updatedDpTable,
 					updatedDpMatchPath,
+					...(savedLowerMatch ? { savedLowerMatch } : {}),
 					...(typeof gapValue !== 'undefined' ? { gapValue } : {}),
 					...(typeof finalDpTable !== 'undefined' ? { finalDpTable } : {}),
 				},
