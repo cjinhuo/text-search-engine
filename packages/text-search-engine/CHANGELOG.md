@@ -1,5 +1,12 @@
 # text-search-engine
 
+## 1.6.4
+
+### Patch Changes
+
+- fix: let the next letters continue a pinyin match that scored lower than an earlier one (`wyyinyue` finds 网易云音乐) @bardrop · 2026-12-27 · [#8b48879a](https://github.com/cjinhuo/text-search-engine/commit/8b48879ab03ed4c844495f760e47b31acac44c62)
+- fix: 修复得分较低的拼音命中被丢弃后，后续字母无法接着它连续匹配的问题（`wyyinyue` 可以搜到网易云音乐） @bardrop · 2026-12-27 · [#8b48879a](https://github.com/cjinhuo/text-search-engine/commit/8b48879ab03ed4c844495f760e47b31acac44c62)
+
 ## 1.6.3
 
 ### Patch Changes
